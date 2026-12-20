@@ -51,7 +51,27 @@ button:disabled{opacity:.5}
 <button class="secondary" type="button" id="loginOpen">ورود لیدر</button>
 
 <div id="loginBox" class="hidden">
-<h2>ورود لیدر</h2>
+<h2>ورود لیدر</h2> document.getElementById("resetBtn").onclick=async()=>{
+  const email=document.getElementById("email").value.trim();
+  const msg=document.getElementById("loginMessage");
+
+  if(!email){
+    msg.textContent="اول ایمیل حساب لیدر را وارد کن.";
+    return;
+  }
+
+  try{
+    const {error}=await getDB().auth.resetPasswordForEmail(email,{
+      redirectTo:"https://feyzbakhshmohamadtaha-svg.github.io/master-team/"
+    });
+
+    if(error) throw error;
+
+    msg.textContent="لینک بازیابی رمز به ایمیلت ارسال شد.";
+  }catch(err){
+    msg.textContent="خطا: "+err.message;
+  }
+};
 <input id="email" type="email" placeholder="ایمیل حساب لیدر">
 <input id="password" type="password" placeholder="رمز حساب لیدر">
 <button type="button" id="loginBtn">ورود به پنل</button> <button type="button" id="resetBtn" class="secondary">
