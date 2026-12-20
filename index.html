@@ -1,203 +1,200 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mester Team</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>مستر تیم | درخواست عضویت</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:white;font-family:Tahoma,Arial;padding:20px}
-.container{max-width:600px;margin:25px auto;background:#1b2030;padding:25px;border-radius:18px;border:1px solid #343d55}
-h1{text-align:center;color:#52a8ff}
-h2{color:#52a8ff}
-p{text-align:center;color:#b9c3d6}
-input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #414b65;background:#252d40;color:white;font-size:15px}
-button{background:#1677db;border:0;font-weight:bold;cursor:pointer}
-button:hover{background:#0862bb}
-.item{background:#252d40;padding:15px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
-.green{background:#14864c}
-.red{background:#b73535}
-hr{border-color:#343d55;margin:25px 0}
+body{margin:0;background:#101522;color:#fff;font-family:Tahoma,Arial,sans-serif;padding:20px}
+.container{max-width:520px;margin:35px auto;background:#1b2435;padding:25px;border-radius:18px;box-shadow:0 10px 35px #0006}
+h1,h2{text-align:center;color:#55d6a5}
+p{text-align:center;color:#bbc5d5}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #39465c;border-radius:9px;background:#111a29;color:white;font-size:15px}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#20b887;color:#071b17;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}
+button.secondary{background:#46536a;color:white}
+button.danger{background:#d64e59;color:white}
+button:disabled{opacity:.5}
+.hidden{display:none}
+.card{background:#111a29;padding:15px;border-radius:12px;margin:12px 0}
+.status{color:#55d6a5}
 </style>
 </head>
 <body>
-
 <div class="container">
 <h1>MASTER TEAM</h1>
 <p>فرم درخواست عضویت در مستر تیم</p>
 
-<form id="applicationForm">
+<form id="applyForm">
 <input name="full_name" placeholder="نام و نام خانوادگی" required>
 <input name="phone" placeholder="شماره تماس (اختیاری)">
 <input name="age" type="number" placeholder="سن" min="1" max="99" required>
-<input name="years_played" placeholder="مدت زمان بازی">
+<input name="years_played" placeholder="چند سال است بازی می‌کنی؟">
 <input name="player_name" placeholder="نام داخل بازی" required>
-<input name="clan" placeholder="نام کلن">
-<input name="account_ids" placeholder="آیدی اکانت‌ها (فقط آیدی، بدون رمز)">
+<input name="clan" placeholder="تیم یا کلن قبلی">
+<input name="account_ids" placeholder="آیدی‌های بازی (بدون رمز عبور)">
 <select name="role" required>
 <option value="">نقش مورد علاقه</option>
-<option>پلیر</option>
 <option>اسنایپر</option>
-<option>شاتگان</option>
-<option>پشتیبان</option>
-<option>فرقی ندارد</option>
+<option>راش</option>
+<option>ساپورت</option>
+<option>همه‌فن‌حریف</option>
 </select>
 <button type="submit">ارسال درخواست عضویت</button>
 </form>
-
 <p id="message"></p>
 
-<hr>
+<hr style="border-color:#39465c;margin:25px 0">
 
-<h2>پنل لیدر</h2>
-<button type="button" id="loginButton">ورود لیدر</button>
+<button class="secondary" type="button" id="loginOpen">ورود لیدر</button>
 
-<div id="loginPanel" hidden>
-<input id="email" type="email" placeholder="ایمیل لیدر">
-<input id="password" type="password" placeholder="رمز عبور لیدر">
-<button type="button" id="signIn">ورود به پنل</button>
+<div id="loginBox" class="hidden">
+<h2>ورود لیدر</h2>
+<input id="email" type="email" placeholder="ایمیل حساب لیدر">
+<input id="password" type="password" placeholder="رمز حساب لیدر">
+<button type="button" id="loginBtn">ورود به پنل</button>
+<button type="button" class="secondary" id="loginClose">بستن</button>
+<p id="loginMessage"></p>
 </div>
 
-<div id="adminPanel" hidden>
-<h2>درخواست‌های عضویت</h2>
-<button type="button" id="refresh">بروزرسانی درخواست‌ها</button>
+<div id="panel" class="hidden">
+<h2>پنل مدیریت مستر تیم</h2>
+<button type="button" class="secondary" id="refreshBtn">بروزرسانی درخواست‌ها</button>
 <div id="applications"></div>
-<button type="button" id="logout" class="red">خروج از پنل</button>
+<button type="button" class="danger" id="logoutBtn">خروج از پنل</button>
 </div>
 </div>
 
 <script>
-const SUPABASE_URL = 'https://qosaxkrftfhnetbjwvso.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_s9-vSAbhIAUNEca3iaH3iw_8ZzAkZJt';
+const SUPABASE_URL = "https://qosaxkrftfhnetbjwvso.supabase.co";
+const SUPABASE_KEY = "sb_publishable_s9-vSAbhIAUNEca3iaH3iw_8ZzAkZJt";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+let db = null;
 
-const form = document.getElementById('applicationForm');
-const message = document.getElementById('message');
+function getDB(){
+  if(!window.supabase) throw new Error("اتصال اینترنت یا بارگذاری سرویس برقرار نیست.");
+  if(!db) db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  return db;
+}
 
-form.addEventListener('submit', async (e) => {
+const form = document.getElementById("applyForm");
+const message = document.getElementById("message");
+const loginBox = document.getElementById("loginBox");
+const panel = document.getElementById("panel");
+
+document.getElementById("loginOpen").onclick=()=>{
+  loginBox.classList.remove("hidden");
+};
+document.getElementById("loginClose").onclick=()=>{
+  loginBox.classList.add("hidden");
+};
+
+form.onsubmit=async(e)=>{
   e.preventDefault();
-
-  const data = Object.fromEntries(new FormData(form).entries());
-  data.age = Number(data.age);
-
-  const { error } = await db
-    .from('applications')
-    .insert([data]);
-
-  if (error) {
-    message.textContent = 'خطا در ارسال درخواست. دوباره تلاش کنید.';
-    console.error(error);
-    return;
+  const btn=form.querySelector("button");
+  btn.disabled=true;
+  message.textContent="در حال ارسال...";
+  try{
+    const values=Object.fromEntries(new FormData(form).entries());
+    values.age=Number(values.age);
+    const {error}=await getDB().from("applications").insert(values);
+    if(error) throw error;
+    message.textContent="درخواست شما با موفقیت ارسال شد!";
+    form.reset();
+  }catch(err){
+    message.textContent="خطا در ارسال: "+err.message;
+  }finally{
+    btn.disabled=false;
   }
-
-  form.reset();
-  message.textContent = 'درخواست شما انجام شد! لطفاً منتظر تأیید لیدر بمانید.';
-});
-
-document.getElementById('loginButton').onclick = () => {
-  document.getElementById('loginPanel').hidden = false;
 };
 
-document.getElementById('signIn').onclick = async () => {
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
-
-  const { error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    alert('ورود ناموفق بود. اطلاعات ورود را بررسی کنید.');
-    return;
+document.getElementById("loginBtn").onclick=async()=>{
+  const msg=document.getElementById("loginMessage");
+  msg.textContent="در حال ورود...";
+  try{
+    const {data,error}=await getDB().auth.signInWithPassword({
+      email:document.getElementById("email").value.trim(),
+      password:document.getElementById("password").value
+    });
+    if(error) throw error;
+    loginBox.classList.add("hidden");
+    panel.classList.remove("hidden");
+    await loadApplications();
+  }catch(err){
+    msg.textContent="ورود ناموفق: "+err.message;
   }
-
-  document.getElementById('loginPanel').hidden = true;
-  document.getElementById('adminPanel').hidden = false;
-  loadApplications();
 };
 
-async function loadApplications() {
-  const list = document.getElementById('applications');
-  list.textContent = 'در حال دریافت درخواست‌ها...';
-
-  const { data, error } = await db
-    .from('applications')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    list.textContent = 'خطا در دریافت درخواست‌ها.';
-    return;
+async function loadApplications(){
+  const area=document.getElementById("applications");
+  area.textContent="در حال دریافت درخواست‌ها...";
+  try{
+    const {data,error}=await getDB().from("applications")
+      .select("*").order("created_at",{ascending:false});
+    if(error) throw error;
+    area.innerHTML="";
+    if(!data.length){
+      area.textContent="هنوز درخواستی ثبت نشده است.";
+      return;
+    }
+    data.forEach(item=>{
+      const card=document.createElement("div");
+      card.className="card";
+      const title=document.createElement("h3");
+      title.textContent=item.full_name+" - "+item.player_name;
+      const details=document.createElement("p");
+      details.style.textAlign="right";
+      details.textContent=
+        "سن: "+item.age+
+        " | تماس: "+(item.phone||"ثبت نشده")+
+        " | سابقه: "+(item.years_played||"ثبت نشده")+
+        " | کلن: "+(item.clan||"ثبت نشده")+
+        " | نقش: "+(item.role||"ثبت نشده")+
+        " | آیدی‌ها: "+(item.account_ids||"ثبت نشده");
+      const status=document.createElement("p");
+      status.className="status";
+      status.textContent="وضعیت: "+({
+        pending:"در انتظار بررسی",
+        accepted:"تأیید شده",
+        rejected:"رد شده"
+      }[item.status]||item.status);
+      card.append(title,details,status);
+      if(item.status==="pending"){
+        const accept=document.createElement("button");
+        accept.textContent="تأیید درخواست";
+        accept.onclick=()=>updateStatus(item.id,"accepted");
+        const reject=document.createElement("button");
+        reject.textContent="رد درخواست";
+        reject.className="danger";
+        reject.onclick=()=>updateStatus(item.id,"rejected");
+        card.append(accept,reject);
+      }
+      area.appendChild(card);
+    });
+  }catch(err){
+    area.textContent="خطا در دریافت درخواست‌ها: "+err.message;
   }
-
-  list.replaceChildren();
-
-  if (!data.length) {
-    list.textContent = 'هنوز درخواستی ثبت نشده است.';
-    return;
-  }
-
-  data.forEach(app => {
-    const item = document.createElement('div');
-    item.className = 'item';
-
-    const details = document.createElement('p');
-    details.style.textAlign = 'right';
-    details.textContent =
-      `نام: ${app.full_name}
-سن: ${app.age}
-مدت بازی: ${app.years_played || '-'}
-نام بازی: ${app.player_name}
-کلن: ${app.clan || '-'}
-آیدی‌ها: ${app.account_ids || '-'}
-نقش: ${app.role || '-'}
-وضعیت: ${app.status}`;
-
-    item.appendChild(details);
-
-    const accept = document.createElement('button');
-    accept.className = 'green';
-    accept.textContent = 'تأیید درخواست';
-    accept.onclick = () => updateStatus(app.id, 'accepted');
-
-    const reject = document.createElement('button');
-    reject.className = 'red';
-    reject.textContent = 'رد درخواست';
-    reject.onclick = () => updateStatus(app.id, 'rejected');
-
-    item.append(accept, reject);
-    list.appendChild(item);
-  });
 }
 
-async function updateStatus(id, status) {
-  const { error } = await db
-    .from('applications')
-    .update({ status })
-    .eq('id', id);
-
-  if (error) {
-    alert('تغییر وضعیت انجام نشد.');
-    return;
+async function updateStatus(id,status){
+  try{
+    const {error}=await getDB().from("applications")
+      .update({status}).eq("id",id);
+    if(error) throw error;
+    await loadApplications();
+  }catch(err){
+    alert("خطا: "+err.message);
   }
-
-  loadApplications();
 }
 
-document.getElementById('refresh').onclick = loadApplications;
-
-document.getElementById('logout').onclick = async () => {
-  await db.auth.signOut();
-  document.getElementById('adminPanel').hidden = true;
-  document.getElementById('loginPanel').hidden = false;
+document.getElementById("refreshBtn").onclick=loadApplications;
+document.getElementById("logoutBtn").onclick=async()=>{
+  await getDB().auth.signOut();
+  panel.classList.add("hidden");
+  loginBox.classList.remove("hidden");
 };
 </script>
-
 </body>
 </html>
