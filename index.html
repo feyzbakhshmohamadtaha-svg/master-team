@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mester Team | تست اکیپ</title>
+<style>
+:root{--bg:#050817;--panel:rgba(13,22,48,.88);--cyan:#62e8ff;--violet:#a88bff;--muted:#aab7d4}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;color:#f5f7ff;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 15% 15%,#18245a 0,transparent 35%),radial-gradient(ellipse at 85% 70%,#32165b 0,transparent 34%),linear-gradient(145deg,#030611,#090e25 55%,#140d2d);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#8beaff 1px,transparent 1.5px);background-size:83px 83px,137px 137px;background-position:0 0,40px 30px;opacity:.5}
+.wrap{position:relative;width:min(720px,92%);margin:38px auto;padding-bottom:35px}
+header{text-align:center;margin-bottom:24px} .orbit{width:90px;height:90px;margin:0 auto 13px;border:1px solid #6beaff88;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 35px #43dfff44,inset 0 0 25px #43dfff22;position:relative}
+.orbit:after{content:"";position:absolute;width:118px;height:34px;border:1px solid #a88bff;border-radius:50%;transform:rotate(-28deg)}
+.planet{font-size:38px;filter:drop-shadow(0 0 12px #63eaff)}
+h1{font-size:clamp(30px,7vw,48px);letter-spacing:2px;margin:0;color:#eafaff;text-shadow:0 0 20px #4bdcff,0 0 38px #806bff}
+.sub{color:var(--muted);margin:10px 0 0;font-size:14px}
+.card{background:var(--panel);border:1px solid #6fe7ff55;border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:0 18px 70px #0008,0 0 35px #3acfff12;backdrop-filter:blur(12px)}
+.progress{height:6px;border-radius:9px;background:#ffffff16;overflow:hidden;margin-bottom:24px}.bar{height:100%;width:50%;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .25s}
+.step{display:none}.step.active{display:block}.step h2{font-size:20px;margin:0 0 8px}.hint{color:var(--muted);font-size:13px;margin:0 0 22px;line-height:1.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{margin-bottom:16px}.field.full{grid-column:1/-1}
+label{display:block;font-size:13px;color:#dce7ff;margin:0 0 8px}
+input,select,textarea{width:100%;border:1px solid #7895c955;border-radius:12px;padding:13px 14px;background:#080f27;color:#fff;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62e8ff18}
+select option{background:#101a38} .actions{display:flex;gap:12px;margin-top:12px}.btn{border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:bold;cursor:pointer;flex:1}
+.primary{color:#04101d;background:linear-gradient(100deg,var(--cyan),#a9a0ff);box-shadow:0 7px 22px #55dfff33}.secondary{background:#ffffff12;color:#dce7ff;border:1px solid #ffffff20}
+.note{font-size:11px;color:#91a1c2;line-height:1.8;margin-top:17px}
+.result{display:none;text-align:center}.result h2{color:var(--cyan)}.result p{line-height:2;color:#d8e3ff;white-space:pre-wrap;text-align:right}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{margin-top:24px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="orbit"><span class="planet">✦</span></div><h1>Mester Team</h1><p class="sub">فرم رسمی ارزیابی و تست اکیپ</p></header>
+<section class="card">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<form id="teamForm">
+<section class="step active" id="step1">
+<h2>🚀 ورود به ایستگاه فضایی</h2><p class="hint">اول اطلاعات تماس اولیه‌ات رو وارد کن تا تست اکیپ شروع بشه.</p>
+<div class="grid">
+<div class="field"><label for="fullName">اسم و فامیلی</label><input id="fullName" name="fullName" placeholder="نامت رو بنویس" required></div>
+<div class="field"><label for="phone">شماره تماس (اختیاری)</label><input id="phone" name="phone" type="tel" inputmode="tel" placeholder="مثلاً 09..."></div>
+</div>
+<div class="actions"><button class="btn primary" type="button" onclick="nextStep()">شروع تست ←</button></div>
+<p class="note">نکته: این نسخه اطلاعات را به هیچ سروری ارسال نمی‌کند و فقط روی همین صفحه نمایش می‌دهد. رمز عبور یا کد ورود اکانتت را وارد نکن.</p>
+</section>
+<section class="step" id="step2">
+<h2>🪐 مشخصات بازیکن</h2><p class="hint">به سؤال‌ها با دقت جواب بده.</p>
+<div class="grid">
+<div class="field"><label for="age">چند سالته؟</label><input id="age" name="age" type="number" min="1" max="99" placeholder="سن" required></div>
+<div class="field"><label for="years">چند ساله بازی می‌کنی؟</label><input id="years" name="years" placeholder="مثلاً ۳ سال" required></div>
+<div class="field"><label for="playerName">اسم داخل بازی چیه؟</label><input id="playerName" name="playerName" placeholder="نام پلیر" required></div>
+<div class="field"><label for="clan">الان تو چه کلنی هستی؟</label><input id="clan" name="clan" placeholder="اسم کلن یا «بدون کلن»" required></div>
+<div class="field full"><label for="ids">آیدی اکانت‌هات</label><textarea id="ids" name="ids" rows="3" placeholder="آیدی هر اکانت رو جداگانه بنویس (فقط شناسه؛ نه رمز عبور)" required></textarea></div>
+<div class="field full"><label for="role">نقش مورد علاقه‌ات توی تیم</label><select id="role" name="role"><option>انتخاب کن</option><option>اسنایپر</option><option>راش / فایت نزدیک</option><option>ساپورت</option><option>انعطاف‌پذیر</option></select></div>
+</div>
+<div class="actions"><button class="btn secondary" type="button" onclick="showStep(0)">→ برگشت</button><button class="btn primary" type="submit">ارسال پاسخ‌ها ✦</button></div>
+<p class="note">برای حفظ امنیتت، اطلاعات حساس مثل رمز، کد تأیید یا ایمیل ورود اکانت رو ننویس.</p>
+</section>
+</form>
+<section class="result" id="result"><h2>✦ درخواست شما انجام شد ✦</h2><p style="text-align:center;color:#62e8ff;font-weight:bold">لطفاً منتظر تأیید لیدر بمانید.</p><p id="summary"></p><button class="btn secondary" onclick="location.reload()">شروع دوباره</button><p class="note">این فقط پیش‌نمایش محلی است؛ برای دریافت واقعی پاسخ‌ها باید فرم به یک سرویس امن یا سرور متصل شود.</p></section>
+</section>
+</main>
+<script>
+const form=document.getElementById('teamForm'),bar=document.getElementById('bar');
+function showStep(n){document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('active',i===n));bar.style.width=n===0?'50%':'100%'}
+function nextStep(){const name=document.getElementById('fullName');if(!name.reportValidity())return;showStep(1)}
+form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const d=new FormData(form);const lines=[['نام',d.get('fullName')],['شماره تماس',d.get('phone')||'وارد نشده'],['سن',d.get('age')],['سابقه بازی',d.get('years')],['اسم داخل بازی',d.get('playerName')],['کلن',d.get('clan')],['آیدی اکانت‌ها',d.get('ids')],['نقش',d.get('role')]].map(x=>x[0]+': '+x[1]);document.getElementById('summary').textContent=lines.join('\\n');form.style.display='none';document.getElementById('result').style.display='block';bar.style.width='100%'});
+</script>
+</body></html>
